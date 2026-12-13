@@ -132,15 +132,29 @@
           ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.fillText(q.name,p.x,p.y-h-7);
         }
       });
-      state.eggs.forEach(e=>{
-        const p=drawBox(e.x,e.z,e.color,2.4);
-        if(p.x>-80&&p.x<innerWidth+80&&p.y>horizon&&p.y<innerHeight){
-          const label='🥚 HP '+Math.max(0,Math.ceil(e.hp));
-          ctx.font='bold 13px system-ui';const width=ctx.measureText(label).width+16;
-          ctx.fillStyle='#0f172a';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
-          ctx.beginPath();ctx.roundRect(p.x-width/2,p.y-48,width,25,9);ctx.fill();ctx.stroke();
-          ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(label,p.x,p.y-31);
-        }
+      const visibleEggs=state.eggs
+        .map(e=>({egg:e,d:Math.hypot(e.x-state.player.x,e.z-state.player.z)}))
+        .filter(item=>item.d<90)
+        .sort((a,b)=>a.d-b.d)
+        .slice(0,4);
+      visibleEggs.forEach(({egg,d},i)=>{
+        const gap=Math.min(112,innerWidth/(visibleEggs.length+1));
+        const x=innerWidth/2+(i-(visibleEggs.length-1)/2)*gap;
+        const y=Math.min(innerHeight*.82,horizon+Math.max(110,d*3));
+        const r=Math.max(24,Math.min(42,innerWidth*.055));
+        ctx.fillStyle='rgba(15,23,42,.35)';
+        ctx.beginPath();ctx.ellipse(x,y+r*.72,r*1.1,r*.35,0,0,Math.PI*2);ctx.fill();
+        const eggGrad=ctx.createLinearGradient(x-r,y-r,x+r,y+r);
+        eggGrad.addColorStop(0,'#fff');eggGrad.addColorStop(.28,egg.color);eggGrad.addColorStop(1,'#7f1d1d');
+        ctx.fillStyle=eggGrad;ctx.strokeStyle='#fff';ctx.lineWidth=3;
+        ctx.beginPath();ctx.ellipse(x,y,r*.76,r,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+        ctx.fillStyle='#111827';ctx.beginPath();
+        ctx.arc(x-r*.22,y-r*.05,3,0,Math.PI*2);ctx.arc(x+r*.22,y-r*.05,3,0,Math.PI*2);ctx.fill();
+        const label='🥚 HP '+Math.max(0,Math.ceil(egg.hp));
+        ctx.font='bold 13px system-ui';const width=ctx.measureText(label).width+16;
+        ctx.fillStyle='#0f172a';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.roundRect(x-width/2,y-r-32,width,25,9);ctx.fill();ctx.stroke();
+        ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(label,x,y-r-15);
       });
       ctx.save();
       ctx.translate(innerWidth*.5,innerHeight*.66);
