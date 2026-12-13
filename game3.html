@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#111827">
+  <title>Pet Smash &amp; Ride 3D - Game 3</title>
+  <style>
+    :root{font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#fff;background:#111827;font-synthesis:none}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none}
+    body{background:#111827}
+    button{font:inherit;color:inherit;cursor:pointer}
+    #game{position:fixed;inset:0;width:100%;height:100%;display:block}
+    #hud{position:fixed;inset:0;pointer-events:none}
+    .interactive{pointer-events:auto}
+    .topbar{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .stats,.actions,.row{display:flex;flex-wrap:wrap;gap:8px}
+    .stats{max-width:48%}
+    .pill,.btn{border:1px solid #ffffff3d;background:#111827d9;box-shadow:0 5px 16px #0005;font-weight:800}
+    .pill{padding:9px 13px;border-radius:999px;font-size:13px}
+    .actions{justify-content:flex-end;max-width:58%}
+    .btn{border:0;border-radius:12px;padding:10px 13px;font-size:12px;transition:transform .1s,filter .1s}
+    .btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(2px)}
+    .green{background:#059669}.purple{background:#7c3aed}.amber{background:#d97706}.pink{background:#db2777}.blue{background:#0284c7}.slate{background:#475569}.orange{background:#f97316}
+    .dock{position:absolute;left:14px;top:112px;display:grid;gap:9px}
+    .round{width:55px;height:55px;border:2px solid #fff;border-radius:50%;font-size:10px;font-weight:900;box-shadow:0 5px 14px #0006}
+    .round span{display:block;font-size:19px;line-height:1.05}
+    .quest{width:172px;padding:10px 11px;background:#111827e8;border:1px solid #facc15;border-radius:13px;font-size:11px;box-shadow:0 5px 14px #0006}
+    .progress{height:7px;background:#ffffff25;border-radius:9px;margin-top:7px;overflow:hidden}
+    .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#f472b6,#facc15)}
+    .zoom{position:absolute;right:14px;top:116px;display:grid;gap:7px}
+    .zoom button{width:40px;height:40px;border:1px solid #ffffff40;border-radius:12px;background:#111827d9;font-size:20px;font-weight:900}
+    .joy{position:absolute;left:18px;bottom:22px;width:126px;height:126px;border-radius:50%;background:#0f172a75;border:2px solid #ffffff50}
+    .knob{position:absolute;left:36px;top:36px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#cbd5e1);box-shadow:0 4px 10px #0007}
+    .controls{position:absolute;right:16px;bottom:20px;display:grid;justify-items:end;gap:9px}
+    .row{align-items:center;justify-content:flex-end}
+    #smash{width:80px;height:80px;border:4px solid white;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fb7185,#e11d48);box-shadow:0 7px 18px #e11d4870;font-weight:1000;font-size:13px}
+    #rideFloat{position:fixed;display:none;transform:translate(-50%,-100%);border:2px solid white;border-radius:99px;background:linear-gradient(135deg,#f59e0b,#ec4899);padding:7px 13px;font-weight:900;z-index:5}
+    #toast{position:fixed;z-index:20;display:none;left:50%;top:82px;transform:translateX(-50%);padding:9px 16px;border:1px solid #fbbf24;border-radius:99px;background:#0f172af2;color:#fef08a;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 6px 18px #0007}
+    .backdrop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:#020617bd;z-index:10}
+    .modal{width:min(440px,100%);max-height:82vh;overflow:auto;padding:16px;background:#0f172a;border:1px solid #ffffff38;border-radius:20px;box-shadow:0 18px 40px #0009}
+    .modalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:900}
+    .close{width:30px;height:30px;border:0;border-radius:9px;background:#ef4444;font-weight:900}
+    .card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;margin:8px 0;background:#1e293b;border:1px solid #ffffff20;border-radius:13px}
+    .card small{display:block;margin-top:4px;color:#cbd5e1}
+    .mini{border:0;border-radius:9px;padding:8px 11px;background:#2563eb;font-size:12px;font-weight:800;white-space:nowrap}
+    input{width:100%;padding:11px 12px;margin:6px 0 9px;border:1px solid #ffffff40;border-radius:11px;background:#1e293b;color:white;font:inherit}
+    @media(max-width:700px){
+      .topbar{top:8px;left:8px;right:8px;gap:5px}.stats{gap:5px;max-width:47%}.pill{padding:7px 9px;font-size:11px}
+      .actions{gap:5px;max-width:56%}.btn{padding:8px 9px;font-size:10px}.dock{left:8px;top:107px;gap:7px}.round{width:47px;height:47px;font-size:9px}.round span{font-size:16px}
+      .quest{width:145px;font-size:10px;padding:8px}.zoom{right:8px;top:108px}.joy{left:10px;bottom:14px;width:112px;height:112px}.knob{left:30px;top:30px}
+      .controls{right:9px;bottom:13px;gap:6px}.row{gap:5px}#smash{width:68px;height:68px;font-size:11px}
+    }
+    @media(max-width:430px){.topbar{align-items:flex-start}.stats{max-width:47%}.actions{max-width:54%}.actions .btn{padding:7px 8px}.quest{width:132px}.controls .btn{font-size:9px;padding:7px}.joy{width:102px;height:102px}.knob{left:25px;top:25px}}
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <button id="rideFloat" class="interactive" onclick="toggleRide()">🏇 Ride</button>
+  <div id="toast"></div>
+  <div id="hud">
+    <header class="topbar">
+      <div class="stats interactive">
+        <div class="pill">🪙 <span id="coins">500</span></div><div class="pill">⚔️ <span id="power">28</span></div>
+        <div class="pill">🐾 <span id="slots">1/4</span></div><div class="pill">♻️ <span id="rebirths">0</span></div>
+      </div>
+      <div class="actions interactive">
+        <button class="btn green" onclick="openModal('upgrade')">⚡ Upgrade</button>
+        <button class="btn purple" onclick="openModal('rebirth')">♻️ Rebirth</button>
+        <button class="btn amber" onclick="triggerEvent()">👑 Event</button>
+        <button class="btn pink" onclick="openModal('codes')">🎁 Kode</button>
+      </div>
+    </header>
+    <aside class="dock interactive">
+      <button class="round amber" onclick="openModal('quests')"><span>⭐</span>QUEST</button>
+      <button class="round blue" onclick="openModal('pets')"><span>🐾</span>PETS</button>
+      <button class="round purple" onclick="openModal('teleport')"><span>🌀</span>PORTAL</button>
+      <div class="quest"><b style="color:#fde047">Quest: Main 30 Menit</b><div id="questTime" style="margin-top:4px">00:00 / 30:00</div><div class="progress"><i id="questBar"></i></div></div>
+    </aside>
+    <div class="zoom interactive"><button onclick="zoom(-3)">＋</button><button onclick="zoom(3)">－</button></div>
+    <div id="joy" class="joy interactive"><div id="knob" class="knob"></div></div>
+    <div class="controls interactive">
+      <div class="row"><button class="btn blue" onclick="toggleFly()">🕊️ Terbang</button><button id="skill" class="btn orange" style="display:none" onclick="rideSkill()">⚡ Skill</button></div>
+      <div class="row"><button id="auto" class="btn slate" onclick="toggleAuto()">🤖 Auto: OFF</button><button id="ride" class="btn pink" onclick="toggleRide()">🏇 Naiki Pet</button><button id="smash" onclick="hitTarget()">🔨 SMASH</button></div>
+    </div>
+  </div>
+  <div id="modalBackdrop" class="backdrop interactive" onclick="if(event.target===this)closeModal()">
+    <section class="modal"><div class="modalhead"><span id="modalTitle">Menu</span><button class="close" onclick="closeModal()">✕</button></div><div id="modalBody"></div></section>
+  </div>
+  <script>
+    const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
+    const zones=[
+      {id:'spawn',name:'Spawn Hub',x:0,z:0,floor:'#4ade80',sky:'#60a5fa'},
+      {id:'forest',name:'Forest World',x:-165,z:-70,floor:'#22c55e',sky:'#16a34a'},
+      {id:'desert',name:'Desert World',x:165,z:-70,floor:'#eab308',sky:'#f97316'},
+      {id:'ice',name:'Ice World',x:185,z:-230,floor:'#38bdf8',sky:'#0891b2'},
+      {id:'void',name:'Void World',x:-185,z:-230,floor:'#7c3aed',sky:'#312e81'},
+      {id:'rainbow',name:'Rainbow World',x:155,z:-400,floor:'#f472b6',sky:'#a855f7'},
+      {id:'tech',name:'Robot City',x:-155,z:-400,floor:'#334155',sky:'#0f172a'}
+    ];
+    const catalog={
+      fox:{name:'Pixel Fox',power:18,color:'#fb923c',tier:'RARE'},wolf:{name:'Frost Wolf',power:65,color:'#38bdf8',tier:'EPIC'},
+      rex:{name:'Magma Rex',power:220,color:'#ef4444',tier:'LEGENDARY'},pony:{name:'Royal Sky Pony',power:1200,color:'#f472b6',tier:'ETERNAL'},
+      overlord:{name:'Colossal Overlord',power:3500,color:'#c084fc',tier:'ETERNAL'},rainbow:{name:'Eternal Rainbow',power:9500,color:'#ff2a85',tier:'ETERNAL'}
+    };
+    const state={coins:500,upgrade:0,rebirths:0,seconds:0,claimedQuest:false,claimed:{},auto:false,flying:false,riding:false,event:0,
+      yaw:.45,dist:25,player:{x:0,z:12,y:0},pets:[{id:'fox',equipped:true}],
+      eggs:zones.flatMap((z,i)=>[{x:z.x+10,z:z.z+6,hp:i===6?5000:80*(i+1),max: i===6?5000:80*(i+1),reward:60*(i+1),color:z.floor},
+        {x:z.x+18,z:z.z-6,hp:i===6?9500:140*(i+1),max:i===6?9500:140*(i+1),reward:110*(i+1),color:'#facc15'}])};
+    let joy={x:0,y:0},drag=null,last=performance.now(),autoTimer=0;
+    const equipped=()=>state.pets.filter(p=>p.equipped), power=()=>Math.round((10+equipped().reduce((n,p)=>n+catalog[p.id].power,0))*(1+state.upgrade*.35)*(1+state.rebirths*.5));
+    const toast=(s)=>{const e=document.querySelector('#toast');e.textContent=s;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',2300)};
+    function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+    addEventListener('resize',resize);resize();
+    function screen(x,z,y=0){const dx=x-state.player.x,dz=z-state.player.z,c=Math.cos(state.yaw),s=Math.sin(state.yaw);const rx=dx*c-dz*s,rz=dx*s+dz*c+state.dist;const scale=Math.min(innerWidth,innerHeight)*.72/Math.max(4,rz);return{x:innerWidth/2+rx*scale,y:innerHeight*.53-(y* Math.cos(.58)-rz*.32)*scale,s:scale}}
+    function drawBox(x,z,color,size=2){const p=screen(x,z,1.8);const r=Math.max(5,size*p.scale);ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(p.x,p.y+r*.65,r*1.1,r*.35,0,0,7);ctx.fill();ctx.fillStyle=color;ctx.strokeStyle='#ffffffaa';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(p.x-r,p.y-r,r*2,r*2,.22*r);ctx.fill();ctx.stroke()}
+    function currentZone(){return zones.reduce((a,b)=>Math.hypot(state.player.x-a.x,state.player.z-a.z)<Math.hypot(state.player.x-b.x,state.player.z-b.z)?a:b)}
+    function draw(){
+      const zone=currentZone();ctx.fillStyle=zone.sky;ctx.fillRect(0,0,innerWidth,innerHeight);
+      const horizon=innerHeight*.47;ctx.fillStyle=zone.floor;ctx.fillRect(0,horizon,innerWidth,innerHeight-horizon);
+      for(let x=-8;x<9;x++)for(let z=1;z<13;z++){const wx=state.player.x+x*14,wz=state.player.z-z*14;const col=(x+z)%2?'#ffffff0d':'#0000000a';const p=screen(wx,wz);const s=Math.max(2,p.scale*7);ctx.fillStyle=col;ctx.fillRect(p.x-s,p.y-s,s*2,s*2)}
+      zones.forEach(q=>{const p=screen(q.x-16,q.z-16,5);if(p.x>-100&&p.x<innerWidth+100){ctx.fillStyle='#0f172a';ctx.globalAlpha=.35;ctx.fillRect(p.x-14,p.y-36,28,40);ctx.globalAlpha=1}});
+      state.eggs.forEach(e=>{const p=screen(e.x,e.z);if(p.x>-60&&p.x<innerWidth+60){drawBox(e.x,e.z,e.color,2);ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillStyle='white';ctx.fillText('HP '+Math.max(0,Math.ceil(e.hp)),p.x,p.y-18)}});
+      const p=screen(state.player.x,state.player.z,1);ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(9,p.scale*1.05),0,7);ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();
+      equipped().forEach((pet,i)=>{const angle=state.yaw+Math.PI+(i-(equipped().length-1)/2)*.7,d=state.riding&&catalog[pet.id].tier==='ETERNAL'?0:4.5;
+        const x=state.player.x+Math.sin(angle)*d,z=state.player.z+Math.cos(angle)*d;const pp=screen(x,z,1);const r=Math.max(10,pp.scale*1.3);
+        ctx.fillStyle=catalog[pet.id].color;ctx.beginPath();ctx.roundRect(pp.x-r,pp.y-r,r*2,r*2,r*.35);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(pp.x-r*.3,pp.y-r*.1,Math.max(2,r*.12),0,7);ctx.arc(pp.x+r*.3,pp.y-r*.1,Math.max(2,r*.12),0,7);ctx.fill();
+        if(catalog[pet.id].tier==='ETERNAL'&&!state.riding){const b=document.querySelector('#rideFloat');b.style.display='block';b.style.left=pp.x+'px';b.style.top=(pp.y-r-4)+'px'}
+      });
+      if(!equipped().some(p=>catalog[p.id].tier==='ETERNAL')||state.riding)document.querySelector('#rideFloat').style.display='none';
+      if(zone.id==='rainbow'){const g=ctx.createLinearGradient(0,0,innerWidth,0);['#ff0066','#ffcc00','#00ff88','#00aaff','#bb00ff'].forEach((c,i)=>g.addColorStop(i/4,c+'30'));ctx.fillStyle=g;ctx.fillRect(0,0,innerWidth,innerHeight)}
+    }
+    function closestEgg(){let best=null,d=26;state.eggs.forEach(e=>{const n=Math.hypot(e.x-state.player.x,e.z-state.player.z);if(n<d){best=e;d=n}});return best}
+    function hitTarget(){const egg=closestEgg();if(!egg)return toast('Dekati telur untuk menghancurkannya!');egg.hp-=power();if(egg.hp<=0){const gain=Math.round(egg.reward*(1+state.rebirths*.5)*(state.event>0?2:1));state.coins+=gain;egg.hp=egg.max;if(state.pets.length<4){const id=['fox','wolf','rex'][Math.floor(Math.random()*3)];state.pets.push({id,equipped:false})}toast('Telur pecah! +'+gain+' koin')}}
+    function toggleAuto(){state.auto=!state.auto;document.querySelector('#auto').textContent='🤖 Auto: '+(state.auto?'ON':'OFF')}
+    function toggleFly(){state.flying=!state.flying;toast(state.flying?'Mode terbang aktif':'Mode terbang nonaktif')}
+    function toggleRide(){if(state.riding){state.riding=false;toast('Turun dari pet.');return}if(!equipped().some(p=>catalog[p.id].tier==='ETERNAL'))return toast('Hanya pet ETERNAL yang bisa dinaiki!');state.riding=true;toast('Menunggangi pet!')}
+    function rideSkill(){let n=0;state.eggs.forEach(e=>{if(Math.hypot(e.x-state.player.x,e.z-state.player.z)<34){e.hp-=power()*2.5;n++;if(e.hp<=0){state.coins+=Math.round(e.reward*(1+state.rebirths*.5));e.hp=e.max}}});toast('⚡ Skill menghantam '+n+' telur!')}
+    function zoom(n){state.dist=Math.max(12,Math.min(60,state.dist+n))}
+    function triggerEvent(){state.event=45;toast('👑 Event aktif: koin 2x selama 45 detik!')}
+    function openModal(type){const title=document.querySelector('#modalTitle'),body=document.querySelector('#modalBody');document.querySelector('#modalBackdrop').style.display='flex';
+      const card=(a,b,c)=>`<div class="card"><div><b>${a}</b><small>${b}</small></div>${c}</div>`;
+      if(type==='pets'){title.textContent=`🐾 Koleksi Pets (${state.pets.length}/4)`;body.innerHTML=state.pets.map((p,i)=>card(catalog[p.id].name,catalog[p.id].tier+' • Power '+catalog[p.id].power,`<button class="mini" onclick="equip(${i})">${p.equipped?'Dipakai':'Pakai'}</button>`)).join('')}
+      if(type==='teleport'){title.textContent='🌀 Portal Dunia';body.innerHTML=zones.map(z=>card(z.name,'Jelajahi dunia ini',`<button class="mini" onclick="warp('${z.id}')">Teleport</button>`)).join('')}
+      if(type==='upgrade'){title.textContent='⚡ Upgrade';body.innerHTML=card('Power Boost (+35%)','Biaya: '+150*(state.upgrade+1)+' koin',`<button class="mini" onclick="buyUpgrade()">Beli</button>`)+card('Slot Pet (+1)','Biaya: '+250*(Math.floor((state.pets.length-1)/4)+1)+' koin',`<button class="mini" onclick="toast('Slot tambahan segera tersedia!')">Beli</button>`)}
+      if(type==='rebirth'){title.textContent='♻️ Rebirth (+50% Power & Koin)';body.innerHTML=card('Rebirth ke-'+(state.rebirths+1),'Butuh: '+2000*(state.rebirths+1)+' koin',`<button class="mini" onclick="rebirth()">Rebirth</button>`)}
+      if(type==='quests'){title.textContent='⭐ Quests';body.innerHTML=card('Main selama 30 menit','Hadiah: Colossal Overlord (ETERNAL)',`<button class="mini" onclick="claimQuest()">${state.claimedQuest?'Diklaim':state.seconds>=1800?'Klaim':'Proses'}</button>`)}
+      if(type==='codes'){title.textContent='🎁 Kode Rahasia';body.innerHTML='<input id="code" placeholder="Masukkan kode: SHEESH, PELANGI777"><button class="mini" style="width:100%;padding:11px" onclick="redeem()">Klaim Kode</button>'}
+    }
+    function closeModal(){document.querySelector('#modalBackdrop').style.display='none'}
+    function equip(i){const p=state.pets[i];p.equipped=!p.equipped;if(equipped().length>4){p.equipped=false;return toast('Slot pet penuh!')}openModal('pets')}
+    function warp(id){const z=zones.find(q=>q.id===id);if(!z)return;state.player.x=z.x;state.player.z=z.z+10;closeModal();toast('Tiba di '+z.name)}
+    function buyUpgrade(){const cost=150*(state.upgrade+1);if(state.coins<cost)return toast('Koin tidak cukup!');state.coins-=cost;state.upgrade++;openModal('upgrade')}
+    function rebirth(){const cost=2000*(state.rebirths+1);if(state.coins<cost)return toast('Koin belum cukup!');state.coins=0;state.upgrade=0;state.rebirths++;closeModal();toast('Rebirth sukses! Bonus +50% aktif!')}
+    function claimQuest(){if(state.claimedQuest)return;if(state.seconds<1800)return toast('Mainkan dulu sampai 30 menit!');state.claimedQuest=true;state.pets.push({id:'overlord',equipped:true});toast('Colossal Overlord terbuka!');openModal('quests')}
+    function redeem(){const code=document.querySelector('#code').value.trim().toUpperCase();if(state.claimed[code])return toast('Kode ini sudah diklaim!');let id,coins=0;if(code==='SHEESH'){id='overlord';coins=500000}else if(code==='PELANGI777'){id='rainbow';coins=25000}else return toast('Kode tidak ditemukan.');state.claimed[code]=true;state.coins+=coins;state.pets.push({id,equipped:true});toast('Kode berhasil! '+catalog[id].name+' + '+coins.toLocaleString('id-ID')+' koin');closeModal()}
+    const joyEl=document.querySelector('#joy'),knob=document.querySelector('#knob');
+    joyEl.addEventListener('pointerdown',e=>{joyEl.setPointerCapture(e.pointerId);updateJoy(e)});
+    joyEl.addEventListener('pointermove',e=>{if(joyEl.hasPointerCapture(e.pointerId))updateJoy(e)});
+    joyEl.addEventListener('pointerup',e=>{joy={x:0,y:0};knob.style.left='36px';knob.style.top='36px'});
+    function updateJoy(e){const r=joyEl.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),max=39;if(d>max){x=x/d*max;y=y/d*max}joy={x:x/max,y:y/max};knob.style.left=(r.width/2-25+x)+'px';knob.style.top=(r.height/2-25+y)+'px'}
+    canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+    canvas.addEventListener('pointermove',e=>{if(!drag)return;state.yaw-=(e.clientX-drag.x)*.008;drag={x:e.clientX,y:e.clientY}});
+    canvas.addEventListener('pointerup',()=>drag=null);
+    addEventListener('keydown',e=>{if(['ArrowUp','w','W'].includes(e.key))joy.y=-1;if(['ArrowDown','s','S'].includes(e.key))joy.y=1;if(['ArrowLeft','a','A'].includes(e.key))joy.x=-1;if(['ArrowRight','d','D'].includes(e.key))joy.x=1;if(e.code==='Space'){e.preventDefault();hitTarget()}});
+    addEventListener('keyup',e=>{if(['ArrowUp','w','W','ArrowDown','s','S'].includes(e.key))joy.y=0;if(['ArrowLeft','a','A','ArrowRight','d','D'].includes(e.key))joy.x=0});
+    function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;state.seconds+=dt;if(state.event>0)state.event=Math.max(0,state.event-dt);
+      const speed=state.riding?28:17,fx=-Math.sin(state.yaw),fz=-Math.cos(state.yaw),rx=Math.cos(state.yaw),rz=-Math.sin(state.yaw);
+      state.player.x+=(rx*joy.x-fx*joy.y)*speed*dt;state.player.z+=(rz*joy.x-fz*joy.y)*speed*dt;state.player.y=state.flying?Math.min(24,state.player.y+12*dt):Math.max(0,state.player.y-18*dt);
+      if(state.auto){autoTimer+=dt;if(autoTimer>.35){autoTimer=0;hitTarget()}}
+      draw();document.querySelector('#coins').textContent=Math.floor(state.coins).toLocaleString('id-ID');document.querySelector('#power').textContent=power().toLocaleString('id-ID');
+      document.querySelector('#slots').textContent=equipped().length+'/4';document.querySelector('#rebirths').textContent=state.rebirths;document.querySelector('#skill').style.display=state.riding?'inline-block':'none';
+      document.querySelector('#ride').textContent=state.riding?'⬇️ Turun Pet':'🏇 Naiki Pet';
+      const sec=Math.min(1800,Math.floor(state.seconds));document.querySelector('#questTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')+' / 30:00';document.querySelector('#questBar').style.width=(sec/18)+'%';
+      requestAnimationFrame(loop)}
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
